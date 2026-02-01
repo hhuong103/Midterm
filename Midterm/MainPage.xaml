@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Midterm.ViewModels"
+    xmlns:conv="clr-namespace:Midterm.Converters"
+    xmlns:models="clr-namespace:Midterm.Models"
+    x:Class="Midterm.MainPage"
+    x:Name="RootPage"
+    Padding="18"
+    x:DataType="vm:ClassroomEquipmentViewModel">
+
+    <!-- MVVM: set BindingContext in XAML -->
+    <ContentPage.BindingContext>
+        <vm:ClassroomEquipmentViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- Advanced binding: Converter -->
+            <conv:BoolToStatusTextConverter x:Key="BoolToStatusTextConverter" />
+            <conv:BoolToStatusColorConverter x:Key="BoolToStatusColorConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="14">
+
+        <!-- Header -->
+        <Label
+            Grid.Row="0"
+            Text="CLASSROOM EQUIPMENT CHECKLIST"
+            FontSize="24"
+            FontAttributes="Bold" />
+
+        <!-- Input + Filter -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,130" ColumnSpacing="12">
+
+            <VerticalStackLayout Spacing="10">
+                <Entry
+                    Placeholder="Equipment name (e.g., Marker)"
+                    Text="{Binding NewEquipmentName, Mode=TwoWay}" />
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Entry
+                        Grid.Column="0"
+                        Placeholder="Quantity"
+                        Keyboard="Numeric"
+                        Text="{Binding NewQuantityText, Mode=TwoWay}" />
+
+                    <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                        <CheckBox IsChecked="{Binding NewIsAvailable, Mode=TwoWay}" />
+                        <Label Text="Available" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Add" Command="{Binding AddEquipmentCommand}" />
+                    <Button Text="Clear" Command="{Binding ClearInputCommand}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <Frame Grid.Column="1" Padding="12" CornerRadius="12">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Filter" FontAttributes="Bold" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Switch IsToggled="{Binding ShowMissingOnly, Mode=TwoWay}" />
+                        <Label Text="Missing only" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+        </Grid>
+
+        <!-- Title -->
+        <Label Grid.Row="2" Text="Checklist" FontSize="18" FontAttributes="Bold" />
+
+        <!-- List -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding DisplayItems}">
+            <CollectionView.EmptyView>
+                <Label Text="No items yet. Add classroom equipment above." Opacity="0.7" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:EquipmentItem">
+                    <Frame Margin="0,6" Padding="12" CornerRadius="12">
+                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+
+                            <Label
+                                Grid.Row="0" Grid.Column="0"
+                                Text="{Binding Name}"
+                                FontAttributes="Bold"
+                                FontSize="16" />
+
+                            <Label
+                                Grid.Row="1" Grid.Column="0"
+                                Text="{Binding IsAvailable, Converter={StaticResource BoolToStatusTextConverter}}"
+                                TextColor="{Binding IsAvailable, Converter={StaticResource BoolToStatusColorConverter}}" />
+
+                            <Label
+                                Grid.Row="0" Grid.Column="1"
+                                Text="{Binding Quantity, StringFormat='Qty: {0}'}"
+                                VerticalOptions="Center"
+                                Opacity="0.8" />
+
+                            <!-- TwoWay on item -->
+                            <CheckBox
+                                Grid.Row="0" Grid.Column="2"
+                                IsChecked="{Binding IsAvailable, Mode=TwoWay}"
+                                VerticalOptions="Center" />
+
+                            <Button
+                                Grid.Row="1" Grid.Column="2"
+                                Text="Remove"
+                                Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.RemoveEquipmentCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Summary -->
+        <Frame Grid.Row="4" Padding="12" CornerRadius="12">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+
+                <VerticalStackLayout>
+                    <Label Text="Total" Opacity="0.7" />
+                    <Label Text="{Binding TotalCount}" FontSize="18" FontAttributes="Bold" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Available" Opacity="0.7" />
+                    <Label Text="{Binding AvailableCount}" FontSize="18" FontAttributes="Bold" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Missing" Opacity="0.7" />
+                    <Label Text="{Binding MissingCount}" FontSize="18" FontAttributes="Bold" />
+                </VerticalStackLayout>
+
+            </Grid>
+        </Frame>
+
+    </Grid>
+</ContentPage>
